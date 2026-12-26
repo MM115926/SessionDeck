@@ -1,0 +1,71 @@
+# SessionDeck
+
+A native Windows app that keeps all your Claude Code sessions in one window and brings them back, conversation included, every time you open it.
+
+![A group of three terminals side by side, with the list of chats on the left](docs/images/tiled-group.png)
+
+![Orchestrator mode: one terminal visible while the rest of the group works out of sight](docs/images/orchestrator.png)
+
+![Overview with one card per chat: status and last reply](docs/images/overview.png)
+
+![A chat in its own desktop window](docs/images/detached-window.png)
+
+## Features
+
+- **Everything comes back.** Chats that were open when you closed the app, or shut the computer down, reopen with their conversation.
+- **Status at a glance.** Each chat shows whether it is working, has finished, is idle or needs you. The overview shows the last reply of every chat.
+- **Desktop notifications** when a chat finishes or needs an answer and you are not looking at it.
+- **Groups.** Open a whole group of terminals at once, side by side.
+- **Free layout.** Drag a terminal by its bar to split or swap, and drag the dividers to resize. Each group remembers its layout.
+- **Detached windows.** Move any chat to its own window, on any monitor. Closing that window sends the chat back.
+- **Orchestrator.** Choose one chat to lead a group: it hands out work to the other chats and collects their answers. You can show only that terminal while the rest work.
+- **Text size per terminal**, with the buttons, `Ctrl`+wheel or `Ctrl` and `+` / `-`.
+- **Import existing conversations** saved on the computer, or start new ones.
+- **No browser engine.** WPF plus the DirectX terminal control from Windows Terminal.
+
+### Shortcuts
+
+| Keys | Action |
+|---|---|
+| `Ctrl+1` … `Ctrl+9` | Go to a chat |
+| `Ctrl+Shift+1` … `9` | Open a whole group |
+| `Ctrl+Tab` | Next chat |
+| `Ctrl+Shift+T` | Add a chat |
+| `Ctrl+Shift+O` | Overview |
+| `Ctrl+Shift+W` | Close the chat |
+| `F2` | Rename |
+| `Ctrl` and wheel, `+`, `-`, `0` | Text size of that terminal |
+
+## Install
+
+There are no prebuilt binaries: build it as shown below.
+
+Requirements: Windows 10 2004 or later (x64), the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0), and Claude Code installed and signed in.
+
+Known limits:
+
+- Work in progress is cut when the computer shuts down. The conversation is kept, the unfinished turn is not resumed by itself.
+- A chat that is open in another terminal is not taken over until you close that terminal.
+- A new name reaches the session itself the next time that chat is launched.
+- Giving a chat an orchestrator role restarts it once it is idle; text typed but not sent is lost.
+- Status comes from the session files Claude Code keeps in its configuration folder. Their format is not documented and may change between versions.
+- Every chat that works counts towards your usage limit, and an orchestrator puts several to work.
+
+## Build
+
+```powershell
+dotnet test
+dotnet publish src/SessionDeck.App -c Release -o publish
+.\publish\SessionDeck.exe
+```
+
+The list of chats is stored in `%APPDATA%\SessionDeck\deck.json`. Set `SESSIONDECK_DATA` to another folder to try a build without touching it.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/SessionDeck.Core` | State, storage, session tracking, launch commands and layouts, without UI |
+| `src/SessionDeck.App` | WPF application: windows, terminals, notifications |
+| `tests/SessionDeck.Tests` | Unit tests for the core |
+| `scripts/shot.ps1` | Captures the windows of a running instance |
