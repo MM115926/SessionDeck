@@ -40,7 +40,7 @@ internal sealed class SettingsWindow : Window
                 Option("Open when Windows starts", "Turn the computer on and your chats open by themselves.", StartsWithWindows(), v => SetStartWithWindows(v)),
                 Option("Keep running next to the clock when the window closes", "The chats keep working. Use Quit on the icon to close them.", settings.KeepInTray, v => settings.KeepInTray = v),
                 Option("Notify me", "When a chat finishes or needs you and you are not looking at it.", settings.Notifications, v => settings.Notifications = v),
-                Option("Open in SessionDeck from File Explorer", "Right-click a folder to start a chat in it. Windows 11 lists it under Show more options.", ExplorerMenu.IsOn, ExplorerMenu.Set),
+                Option("Open in SessionDeck from File Explorer", "Right-click a folder to start a chat in it.", ExplorerMenu.IsOn, ExplorerMenu.Set),
                 new TextBlock { Text = "Theme", Margin = new Thickness(0, 6, 0, 0) },
                 Looks.Picker(settings.Theme, id => deck.SetTheme(null, id)),
                 clear,
