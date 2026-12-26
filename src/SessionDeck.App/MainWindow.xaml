@@ -4,7 +4,7 @@
         xmlns:c="clr-namespace:SessionDeck.App.Controls"
         xmlns:l="clr-namespace:SessionDeck.App"
         Title="SessionDeck" Width="1360" Height="860" MinWidth="760" MinHeight="480" WindowStartupLocation="CenterScreen"
-        Background="{StaticResource Back}" Foreground="{StaticResource Ink}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        Background="{DynamicResource Back}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
         Icon="Assets/app.ico" UseLayoutRounding="True">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False"/>
@@ -20,17 +20,17 @@
                 <DockPanel>
                     <Ellipse Style="{StaticResource StatusDot}" Margin="0,0,11,0"/>
                     <Grid DockPanel.Dock="Right" MinWidth="26">
-                        <TextBlock x:Name="Num" Text="{Binding NumberText}" Foreground="{StaticResource Ink3}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" ToolTip="Ctrl + this number"/>
+                        <TextBlock x:Name="Num" Text="{Binding NumberText}" Foreground="{DynamicResource Ink3}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" ToolTip="Ctrl + this number"/>
                         <Button x:Name="Quit" Style="{StaticResource IconButton}" Content="&#xE74D;" FontSize="12" Width="26" Height="26" Visibility="Hidden" Click="OnRemoveChat" ToolTip="Remove from the list" AutomationProperties.Name="Remove from the list"/>
                     </Grid>
                     <StackPanel>
                         <DockPanel x:Name="Label">
-                            <TextBlock DockPanel.Dock="Right" Text="&#xE8A7;" FontFamily="{StaticResource Icons}" FontSize="11" Foreground="{StaticResource Ink3}" Margin="6,2,0,0" ToolTip="In its own window" Visibility="{Binding IsDetached, Converter={StaticResource ShowIf}}"/>
-                            <TextBlock DockPanel.Dock="Right" Text="&#xE735;" FontFamily="{StaticResource Icons}" FontSize="11" Foreground="#A9C2FF" Margin="6,2,0,0" ToolTip="Group orchestrator" Visibility="{Binding IsLead, Converter={StaticResource ShowIf}}"/>
+                            <TextBlock DockPanel.Dock="Right" Text="&#xE8A7;" FontFamily="{StaticResource Icons}" FontSize="11" Foreground="{DynamicResource Ink3}" Margin="6,2,0,0" ToolTip="In its own window" Visibility="{Binding IsDetached, Converter={StaticResource ShowIf}}"/>
+                            <TextBlock DockPanel.Dock="Right" Text="&#xE735;" FontFamily="{StaticResource Icons}" FontSize="11" Foreground="{DynamicResource BadgeInk}" Margin="6,2,0,0" ToolTip="Group orchestrator" Visibility="{Binding IsLead, Converter={StaticResource ShowIf}}"/>
                             <TextBlock x:Name="LabelText" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
                         </DockPanel>
                         <TextBox x:Name="Editor" Visibility="Collapsed" Padding="4,2" MinHeight="0" MaxLength="80" KeyDown="OnRenameKey" LostKeyboardFocus="OnRenameLost" IsVisibleChanged="OnRenameShown"/>
-                        <TextBlock FontSize="11.5" Margin="0,1,0,0" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Ink3}">
+                        <TextBlock FontSize="11.5" Margin="0,1,0,0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Ink3}">
                             <Run Text="{Binding StatusText, Mode=OneWay}" Foreground="{Binding StatusBrush, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding FolderName, Mode=OneWay}"/>
                         </TextBlock>
                     </StackPanel>
@@ -38,20 +38,20 @@
             </Border>
             <DataTemplate.Triggers>
                 <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Row" Property="Background" Value="{StaticResource Hover}"/>
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource Hover}"/>
                     <Setter TargetName="Quit" Property="Visibility" Value="Visible"/>
                     <Setter TargetName="Num" Property="Visibility" Value="Hidden"/>
                 </Trigger>
                 <DataTrigger Binding="{Binding IsActive}" Value="True">
-                    <Setter TargetName="Row" Property="Background" Value="{StaticResource Chosen}"/>
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource Chosen}"/>
                     <Setter TargetName="LabelText" Property="FontWeight" Value="SemiBold"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding IsRunning}" Value="False"><Setter TargetName="LabelText" Property="Foreground" Value="{StaticResource Ink2}"/></DataTrigger>
+                <DataTrigger Binding="{Binding IsRunning}" Value="False"><Setter TargetName="LabelText" Property="Foreground" Value="{DynamicResource Ink2}"/></DataTrigger>
                 <DataTrigger Binding="{Binding IsRenaming}" Value="True">
                     <Setter TargetName="Label" Property="Visibility" Value="Collapsed"/>
                     <Setter TargetName="Editor" Property="Visibility" Value="Visible"/>
                 </DataTrigger>
-                <Trigger SourceName="Row" Property="Tag" Value="drop"><Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+                <Trigger SourceName="Row" Property="Tag" Value="drop"><Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
             </DataTemplate.Triggers>
         </DataTemplate>
 
@@ -65,9 +65,9 @@
                     <DockPanel MinHeight="28">
                         <Button x:Name="Fold" Style="{StaticResource IconButton}" Content="&#xE70D;" FontSize="9" Width="20" Height="24" Click="OnGroupFold" AutomationProperties.Name="Collapse or expand"/>
                         <Button x:Name="OpenAll" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE8A9;" Width="28" Height="26" Click="OnGroupOpen" ToolTip="Open all at once" AutomationProperties.Name="Open all at once"/>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" FontSize="11" Foreground="{StaticResource Ink3}" VerticalAlignment="Center" Margin="6,0" ToolTip="Open / total"/>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" FontSize="11" Foreground="{DynamicResource Ink3}" VerticalAlignment="Center" Margin="6,0" ToolTip="Open / total"/>
                         <Rectangle Width="3" Height="14" RadiusX="1.5" RadiusY="1.5" Fill="{Binding Brush}" Margin="4,0,9,0"/>
-                        <TextBlock x:Name="Title" Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Ink2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="Title" Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Ink2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                     </DockPanel>
                 </Border>
                 <ItemsControl x:Name="Items" ItemsSource="{Binding Chats}" Focusable="False"/>
@@ -81,13 +81,13 @@
                     <Setter TargetName="Items" Property="Visibility" Value="Collapsed"/>
                     <Setter TargetName="Fold" Property="Content" Value="&#xE76C;"/>
                 </DataTrigger>
-                <Trigger SourceName="Head" Property="IsMouseOver" Value="True"><Setter TargetName="Head" Property="Background" Value="{StaticResource Hover}"/></Trigger>
+                <Trigger SourceName="Head" Property="IsMouseOver" Value="True"><Setter TargetName="Head" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
                 <DataTrigger Binding="{Binding IsActive}" Value="True">
-                    <Setter TargetName="Head" Property="Background" Value="{StaticResource Chosen}"/>
-                    <Setter TargetName="Title" Property="Foreground" Value="{StaticResource Ink}"/>
+                    <Setter TargetName="Head" Property="Background" Value="{DynamicResource Chosen}"/>
+                    <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Ink}"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding HasAttention}" Value="True"><Setter TargetName="Title" Property="Foreground" Value="#F5B83D"/></DataTrigger>
-                <Trigger SourceName="Head" Property="Tag" Value="drop"><Setter TargetName="Head" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+                <DataTrigger Binding="{Binding HasAttention}" Value="True"><Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Warning}"/></DataTrigger>
+                <Trigger SourceName="Head" Property="Tag" Value="drop"><Setter TargetName="Head" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
             </DataTemplate.Triggers>
         </DataTemplate>
     </Window.Resources>
@@ -96,7 +96,7 @@
         <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition/></Grid.RowDefinitions>
         <Grid.ColumnDefinitions><ColumnDefinition Width="286" MinWidth="200" MaxWidth="520"/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
 
-        <Border Grid.RowSpan="2" Background="{StaticResource Side}"/>
+        <Border Grid.RowSpan="2" Background="{DynamicResource Side}"/>
         <DockPanel Margin="16,0,8,0">
             <Image Source="Assets/app.ico" Width="17" Height="17" RenderOptions.BitmapScalingMode="HighQuality"/>
             <TextBlock Text="SessionDeck" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
@@ -105,7 +105,7 @@
             <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Content="&#xE8BB;" Tag="close" Click="OnCloseWindow" AutomationProperties.Name="Close window"/>
             <Button x:Name="MaximizeButton" DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="OnMaximize" AutomationProperties.Name="Maximize"/>
             <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="OnMinimize" AutomationProperties.Name="Minimize"/>
-            <TextBlock x:Name="ViewTitle" Margin="14,0,14,0" VerticalAlignment="Center" Foreground="{StaticResource Ink2}"/>
+            <TextBlock x:Name="ViewTitle" Margin="14,0,14,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink2}"/>
             <Button x:Name="LeadButton" Visibility="Collapsed" Click="OnToggleLead" FontSize="12" Padding="10,3" MinHeight="0" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"/>
             <Button x:Name="TidyButton" Visibility="Collapsed" Content="Reset layout" Click="OnTidy" FontSize="12" Padding="10,3" Margin="6,0,0,0" MinHeight="0" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Discards your arrangement of this group"/>
         </DockPanel>
@@ -119,10 +119,10 @@
                 <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE8F4;" Width="34" Height="32" Margin="6,0,0,0" Click="OnAddGroup" ToolTip="New group" AutomationProperties.Name="New group"/>
                 <Button x:Name="OverviewButton" Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xF0E2;" Width="34" Height="32" Margin="2,0,0,0" Click="OnOverview" ToolTip="Overview of all chats (Ctrl+Shift+O)" AutomationProperties.Name="Overview of all chats"/>
             </Grid>
-            <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="16,6,8,6">
+            <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="16,6,8,6">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE713;" Click="OnSettings" ToolTip="Settings" AutomationProperties.Name="Settings"/>
-                    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource Ink2}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource Ink2}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </DockPanel>
             </Border>
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -142,21 +142,21 @@
                             <Button Click="OnCard" Height="230" Margin="5" Width="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}" FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="{Binding Name}">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Border x:Name="Card" Background="{StaticResource Side}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="9" Padding="16,13">
+                                        <Border x:Name="Card" Background="{DynamicResource Side}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9" Padding="16,13">
                                             <DockPanel>
                                                 <DockPanel DockPanel.Dock="Top">
                                                     <Ellipse Style="{StaticResource StatusDot}" Margin="0,0,9,0"/>
                                                     <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontSize="12" Margin="10,1,0,0"/>
-                                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" TextTrimming="CharacterEllipsis"/>
                                                 </DockPanel>
-                                                <TextBlock DockPanel.Dock="Top" Margin="18,2,0,10" FontSize="11.5" Foreground="{StaticResource Ink3}" TextTrimming="CharacterEllipsis"><Run Text="{Binding FolderName, Mode=OneWay}"/><Run Text="   "/><Run Text="{Binding ActivityText, Mode=OneWay}"/></TextBlock>
-                                                <TextBlock Text="{Binding Reply, TargetNullValue='Nothing said yet.'}" Foreground="{StaticResource Ink2}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="18.5"/>
+                                                <TextBlock DockPanel.Dock="Top" Margin="18,2,0,10" FontSize="11.5" Foreground="{DynamicResource Ink3}" TextTrimming="CharacterEllipsis"><Run Text="{Binding FolderName, Mode=OneWay}"/><Run Text="   "/><Run Text="{Binding ActivityText, Mode=OneWay}"/></TextBlock>
+                                                <TextBlock Text="{Binding Reply, TargetNullValue='Nothing said yet.'}" Foreground="{DynamicResource Ink2}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="18.5"/>
                                             </DockPanel>
                                         </Border>
                                         <ControlTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding Status}" Value="NeedsYou"><Setter TargetName="Card" Property="BorderBrush" Value="#F5B83D"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="NeedsYou"><Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Warning}"/></DataTrigger>
                                             <DataTrigger Binding="{Binding Status}" Value="Finished"><Setter TargetName="Card" Property="BorderBrush" Value="#3B8F68"/></DataTrigger>
-                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Card" Property="Background" Value="{StaticResource Raised}"/></Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Card" Property="Background" Value="{DynamicResource Raised}"/></Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
                                 </Button.Template>
@@ -167,7 +167,7 @@
             </ScrollViewer>
             <StackPanel x:Name="Empty" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440">
                 <TextBlock x:Name="EmptyTitle" FontSize="20" FontWeight="SemiBold" TextAlignment="Center"/>
-                <TextBlock x:Name="EmptyText" Margin="0,10,0,20" TextAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource Ink2}" LineHeight="20"/>
+                <TextBlock x:Name="EmptyText" Margin="0,10,0,20" TextAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Ink2}" LineHeight="20"/>
                 <Button x:Name="EmptyButton" HorizontalAlignment="Center" Padding="18,8" Click="OnAdd" Content="Add chat"/>
             </StackPanel>
         </Grid>

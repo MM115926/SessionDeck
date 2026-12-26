@@ -24,8 +24,8 @@ internal sealed class ChatWindow : Window
         DataContext = chat;
         SetBinding(TitleProperty, new System.Windows.Data.Binding(nameof(ChatViewModel.Name)));
         Icon = Application.Current.MainWindow?.Icon;
-        Background = (Brush)Application.Current.FindResource("Back");
-        Foreground = (Brush)Application.Current.FindResource("Ink");
+        SetResourceReference(BackgroundProperty, "Back");
+        SetResourceReference(ForegroundProperty, "Ink");
         FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
         FontSize = 13;
         UseLayoutRounding = true;

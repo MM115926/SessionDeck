@@ -18,11 +18,15 @@ public partial class App : Application
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SessionDeck") : custom;
         Log.Directory = data;
 
+        var requests = new OpenRequests(data);
+        if (e.Args is [var folder, ..]) requests.Add(folder);
+
         var key = "SessionDeck-" + ClaudePaths.ProjectKey(data);
         _show = new EventWaitHandle(false, EventResetMode.AutoReset, key + "-show");
         _single = new Mutex(true, key, out var first);
         if (!first)
         {
+            AllowSetForegroundWindow(-1);
             _show.Set();
             Shutdown();
             return;
@@ -39,12 +43,16 @@ public partial class App : Application
 
         var store = new DeckStore(data);
         var deck = new Deck(store, ClaudePaths.Default());
-        var window = new MainWindow(deck);
+        Looks.ApplyToApplication(Look.Find(deck.State.Settings.Theme));
+        var window = new MainWindow(deck, requests);
         SessionEnding += (_, _) => deck.BeginShutdown();
-        ThreadPool.RegisterWaitForSingleObject(_show, (_, _) => Dispatcher.BeginInvoke(window.Reveal), null, Timeout.Infinite, false);
+        ThreadPool.RegisterWaitForSingleObject(_show, (_, _) => Dispatcher.BeginInvoke(window.RevealRequested), null, Timeout.Infinite, false);
         window.Show();
         window.Activate();
         if (store.DamagedCopy is { } copy)
             Dialogs.Ask.Tell(window, "The chat list was damaged", $"The last good copy has been restored. The damaged file is at:\n{copy}");
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(int process);
 }

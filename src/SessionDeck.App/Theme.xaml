@@ -11,12 +11,16 @@
     <SolidColorBrush x:Key="Ink2" Color="#A4AABA"/>
     <SolidColorBrush x:Key="Ink3" Color="#7F8697"/>
     <SolidColorBrush x:Key="Accent" Color="#6E9BFF"/>
+    <SolidColorBrush x:Key="Focus" Color="#4A64A0"/>
+    <SolidColorBrush x:Key="Badge" Color="#2B3A5E"/>
+    <SolidColorBrush x:Key="BadgeInk" Color="#A9C2FF"/>
+    <SolidColorBrush x:Key="Warning" Color="#F5B83D"/>
     <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
     <Style x:Key="FocusRing">
         <Setter Property="Control.Template">
             <Setter.Value>
-                <ControlTemplate><Rectangle Stroke="{StaticResource Accent}" StrokeThickness="1.5" RadiusX="6" RadiusY="6"/></ControlTemplate>
+                <ControlTemplate><Rectangle Stroke="{DynamicResource Accent}" StrokeThickness="1.5" RadiusX="6" RadiusY="6"/></ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
@@ -26,7 +30,7 @@
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Width" Value="30"/>
         <Setter Property="Height" Value="28"/>
-        <Setter Property="Foreground" Value="{StaticResource Ink2}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Ink2}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
         <Setter Property="Template">
@@ -37,8 +41,8 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="B" Property="Background" Value="{StaticResource Chosen}"/>
-                            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+                            <Setter TargetName="B" Property="Background" Value="{DynamicResource Chosen}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.7"/></Trigger>
                     </ControlTemplate.Triggers>
@@ -60,7 +64,7 @@
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource Chosen}"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Chosen}"/></Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="IsMouseOver" Value="True"/>

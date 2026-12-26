@@ -13,6 +13,7 @@ namespace SessionDeck.App;
 public partial class MainWindow : Window, ITileHost
 {
     private readonly Deck _deck;
+    private readonly OpenRequests _requests;
     private readonly Dictionary<ChatViewModel, TerminalTile> _tiles = [];
     private readonly Dictionary<ChatViewModel, ChatWindow> _windows = [];
     private readonly TrayIcon _tray;
@@ -20,9 +21,9 @@ public partial class MainWindow : Window, ITileHost
     private Point? _dragFrom;
     private bool _quitting;
 
-    public MainWindow(Deck deck)
+    public MainWindow(Deck deck, OpenRequests requests)
     {
-        _deck = deck;
+        (_deck, _requests) = (deck, requests);
         InitializeComponent();
         DataContext = deck;
         PlaceWindow(deck.State.Window);
@@ -33,6 +34,7 @@ public partial class MainWindow : Window, ITileHost
         Stage.DraggedOut += (tile, at) => PopOut(tile.Chat, at);
 
         deck.ViewChanged += RefreshView;
+        deck.ThemeChanged += ApplyLook;
         deck.TerminalStarted += (chat, terminal) =>
         {
             Tile(chat).Attach(terminal);
@@ -58,6 +60,7 @@ public partial class MainWindow : Window, ITileHost
             foreach (var chat in deck.Chats.Where(c => c.IsDetached)) OpenWindow(chat);
             deck.Start();
             Activate();
+            OpenRequested();
         };
     }
 
@@ -90,7 +93,7 @@ public partial class MainWindow : Window, ITileHost
         LeadButton.Content = onlyLead ? "Show all terminals" : "Show only the orchestrator";
         TidyButton.Visibility = group?.Layout is not null && !onlyLead && visible.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         Overview.Visibility = _deck.IsOverview && _deck.HasChats ? Visibility.Visible : Visibility.Collapsed;
-        OverviewButton.Foreground = (Brush)FindResource(_deck.IsOverview ? "Accent" : "Ink2");
+        OverviewButton.SetResourceReference(ForegroundProperty, _deck.IsOverview ? "Accent" : "Ink2");
 
         var nothing = visible.Count == 0 && Overview.Visibility != Visibility.Visible;
         Empty.Visibility = nothing ? Visibility.Visible : Visibility.Collapsed;
@@ -286,6 +289,9 @@ public partial class MainWindow : Window, ITileHost
         else Item(menu, "Make group orchestrator…", () => MakeLead(chat));
         if (chat.IsDetached) Item(menu, "Send back to the main window", () => CloseTile(chat));
         else Item(menu, "Move to its own window", () => PopOut(chat, null));
+        var theme = new MenuItem { Header = "Theme" };
+        Looks.FillMenu(theme, _deck, chat);
+        menu.Items.Add(theme);
         Item(menu, "Open folder", () => OpenFolder(chat.Folder));
         menu.Items.Add(new Separator());
         Item(menu, "Remove from the list", () => RemoveChat(chat), "Del");
@@ -399,6 +405,23 @@ public partial class MainWindow : Window, ITileHost
         FocusSelected();
     }
 
+    /// <summary>Another launch asked for the window, perhaps with a folder to open.</summary>
+    public void RevealRequested()
+    {
+        Reveal();
+        OpenRequested();
+    }
+
+    private void OpenRequested()
+    {
+        var entries = _requests.Take().Select(folder => new ChatEntry
+        {
+            Folder = folder, PermissionMode = _deck.State.Settings.LastPermissionMode,
+            Name = System.IO.Path.GetFileName(folder) is { Length: > 0 } name ? name : folder, NameIsCustom = true,
+        });
+        _ = _deck.OpenAddedAsync(entries.Select(_deck.Add).ToList());
+    }
+
     private GroupEntry? NewGroup()
     {
         var color = Palette.GroupColors[_deck.State.Groups.Count % Palette.GroupColors.Length];
@@ -416,13 +439,14 @@ public partial class MainWindow : Window, ITileHost
 
     private void OnSettings(object sender, RoutedEventArgs e)
     {
-        new SettingsWindow(_deck.State.Settings, ApplyFont) { Owner = this }.ShowDialog();
+        new SettingsWindow(_deck, ApplyLook) { Owner = this }.ShowDialog();
         _deck.SaveSoon();
     }
 
-    private void ApplyFont()
+    private void ApplyLook()
     {
-        foreach (var tile in _tiles.Values) tile.ApplyFont();
+        Looks.ApplyToApplication(Look.Find(_deck.State.Settings.Theme));
+        foreach (var tile in _tiles.Values) tile.ApplyLook();
     }
 
     private void OpenFolder(string folder)

@@ -66,6 +66,13 @@ internal sealed partial class ChatTerminal : ITerminalConnection
 
     public void WriteInput(string data) => _input.Writer.TryWrite(data);
 
+    /// <summary>Sends text to the control as if the process had written it.</summary>
+    public void Display(string text)
+    {
+        lock (_gate)
+            if (_attached) TerminalOutput?.Invoke(this, new TerminalOutputEventArgs(text));
+    }
+
     public void Paste(string text)
     {
         var clean = text.Replace("\r\n", "\r").Replace('\n', '\r').Replace("\x1b", "");

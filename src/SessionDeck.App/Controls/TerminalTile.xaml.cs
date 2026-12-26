@@ -22,11 +22,14 @@ public interface ITileHost
 /// <summary>A chat on screen: its title bar and its terminal, or an explanation when it is not open.</summary>
 public partial class TerminalTile : Border
 {
+    private const string Font = "Cascadia Mono";
+
     private readonly Deck _deck;
     private readonly ITileHost _host;
     private ChatTerminal? _terminal;
     private TerminalControl? _control;
     private bool _connected, _focusWhenReady;
+    private Look? _painted;
 
     public ChatViewModel Chat { get; }
 
@@ -39,6 +42,7 @@ public partial class TerminalTile : Border
         InitializeComponent();
         chat.PropertyChanged += OnChatChanged;
         ShowPlaceholder();
+        ApplyLook();
     }
 
     /// <summary>Native window that draws the terminal and receives the keyboard.</summary>
@@ -83,13 +87,25 @@ public partial class TerminalTile : Border
         // Output sent before the native window exists is lost.
         if (_connected || _terminal is null || _control is null || TerminalHandle == IntPtr.Zero) return;
         _connected = true;
-        ApplyFont();
+        ApplyLook();
         _control.Connection = _terminal;
         _terminal.Resize((uint)_control.Rows, (uint)_control.Columns);
         if (_focusWhenReady) FocusTerminal();
     }
 
-    public void ApplyFont() => _control?.SetTheme(TerminalColors.Theme, TerminalColors.Font, FontSize, TerminalColors.Back);
+    /// <summary>Applies the colors and the text size, this terminal's own or the default ones.</summary>
+    public void ApplyLook()
+    {
+        var look = Look.Find(Chat.Entry.Theme ?? _deck.State.Settings.Theme);
+        Looks.ApplyTo(this, Chat.Entry.Theme is null ? null : look);
+        StatusLabel.Foreground = Palette.For(Chat.Status, look.IsDark);
+        _control?.SetTheme(Looks.ToTerminal(look), Font, FontSize, Looks.ToColor(look.Back));
+        if (_painted == look) return;
+        _painted = look;
+        if (!_connected || _control is not { } control) return;
+        _terminal?.Display(Looks.ToSequence(look));
+        Repaint(control, new SolidColorBrush(Looks.ToColor(look.Back)));
+    }
 
     private short FontSize => Chat.Entry.FontSize ?? _deck.State.Settings.FontSize;
 
@@ -98,7 +114,7 @@ public partial class TerminalTile : Border
     {
         var size = (short)Math.Clamp(FontSize + by, DeckSettings.MinFontSize, DeckSettings.MaxFontSize);
         Chat.Entry.FontSize = by == 0 || size == _deck.State.Settings.FontSize ? null : size;
-        ApplyFont();
+        ApplyLook();
         _deck.SaveSoon();
     }
 
@@ -106,6 +122,13 @@ public partial class TerminalTile : Border
     {
         Zoom(int.Parse((string)((Button)sender).Tag));
         FocusTerminal();
+    }
+
+    private void OnTheme(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = (Button)sender, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"), FontSize = 13 };
+        Looks.FillMenu(menu, _deck, Chat);
+        menu.IsOpen = true;
     }
 
     public void FocusTerminal()
@@ -226,6 +249,8 @@ public partial class TerminalTile : Border
 
     private void OnChatChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(ChatViewModel.StatusBrush))
+            StatusLabel.Foreground = Palette.For(Chat.Status, Look.Find(Chat.Entry.Theme ?? _deck.State.Settings.Theme).IsDark);
         if (e.PropertyName is nameof(ChatViewModel.Status) or nameof(ChatViewModel.Detail)) ShowPlaceholder();
     }
 
@@ -244,6 +269,15 @@ public partial class TerminalTile : Border
         Placeholder.Visibility = Visibility.Visible;
     }
 
+    /// <summary>SetTheme leaves the scroll bar column of an open terminal in the previous color.</summary>
+    private static void Repaint(DependencyObject parent, Brush back)
+    {
+        if (parent is Panel panel) panel.Background = back;
+        else if (parent is System.Windows.Controls.Primitives.ScrollBar bar) { bar.Background = back; return; }
+        else if (parent is UserControl control) control.Background = back;
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++) Repaint(VisualTreeHelper.GetChild(parent, i), back);
+    }
+
     private static HwndHost? Host(DependencyObject parent)
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
@@ -256,25 +290,4 @@ public partial class TerminalTile : Border
 
     [DllImport("user32.dll")]
     private static extern IntPtr SetFocus(IntPtr window);
-}
-
-internal static class TerminalColors
-{
-    public const string Font = "Cascadia Mono";
-    public static readonly Color Back = Color.FromRgb(0x14, 0x16, 0x1B);
-
-    public static readonly TerminalTheme Theme = new()
-    {
-        DefaultBackground = Bgr(0x14161B),
-        DefaultForeground = Bgr(0xE1E4EA),
-        DefaultSelectionBackground = Bgr(0x4A64A0),
-        CursorStyle = CursorStyle.BlinkingBar,
-        ColorTable =
-        [
-            Bgr(0x1E222B), Bgr(0xE5646A), Bgr(0x4CC38A), Bgr(0xE0B050), Bgr(0x6E9BFF), Bgr(0xB48EF0), Bgr(0x4CC9D9), Bgr(0xC9CED8),
-            Bgr(0x6B7283), Bgr(0xFF8086), Bgr(0x6BDDA5), Bgr(0xF7CB6B), Bgr(0x93B5FF), Bgr(0xCDB0FF), Bgr(0x7ADFEB), Bgr(0xF4F6FA),
-        ],
-    };
-
-    private static uint Bgr(uint rgb) => (rgb & 0xFF) << 16 | rgb & 0xFF00 | rgb >> 16;
 }

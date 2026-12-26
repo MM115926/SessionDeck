@@ -54,6 +54,7 @@ public sealed class Deck : Observable
     public ChatViewModel? Selected => _selected;
     public GroupEntry? SelectedGroup => _view == DeckView.Group ? _group : null;
 
+    public event Action? ThemeChanged;
     /// <summary>What the central area has to show has changed.</summary>
     public event Action? ViewChanged;
     internal event Action<ChatViewModel, ChatTerminal>? TerminalStarted;
@@ -252,6 +253,24 @@ public sealed class Deck : Observable
         else if (_selected == chat && _view == DeckView.Chat)
             _selected = Ordered.FirstOrDefault(c => !c.IsDetached) ?? chat;
         Notify();
+    }
+
+    /// <summary>Changes the theme of one chat, or the default one without a chat.</summary>
+    public void SetTheme(ChatViewModel? chat, string? id)
+    {
+        if (chat is null) State.Settings.Theme = id;
+        else chat.Entry.Theme = id;
+        SaveSoon();
+        ThemeChanged?.Invoke();
+        foreach (var each in Chats) each.RefreshBrush();
+    }
+
+    /// <summary>Every terminal goes back to following the default theme.</summary>
+    public void ClearChatThemes()
+    {
+        foreach (var chat in Chats) chat.Entry.Theme = null;
+        SaveSoon();
+        ThemeChanged?.Invoke();
     }
 
     public void SetLayout(GroupEntry group, LayoutNode? layout)

@@ -55,7 +55,7 @@ internal static class GroupDialog
         template.Triggers.Add(new Trigger
         {
             Property = System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, Value = true,
-            Setters = { new Setter(Border.BorderBrushProperty, Brushes.White, "Ring") },
+            Setters = { new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("Ink"), "Ring") },
         });
         return template;
     }

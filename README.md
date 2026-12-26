@@ -20,6 +20,8 @@ A native Windows app that keeps all your Claude Code sessions in one window and 
 - **Detached windows.** Move any chat to its own window, on any monitor. Closing that window sends the chat back.
 - **Orchestrator.** Choose one chat to lead a group: it hands out work to the other chats and collects their answers. You can show only that terminal while the rest work.
 - **Text size per terminal**, with the buttons, `Ctrl`+wheel or `Ctrl` and `+` / `-`.
+- **Themes.** Eight color themes, for the whole app in Settings or for a single terminal from its menu.
+- **Open from File Explorer.** Turn it on in Settings to get *Open in SessionDeck* when you right-click a folder.
 - **Import existing conversations** saved on the computer, or start new ones.
 - **No browser engine.** WPF plus the DirectX terminal control from Windows Terminal.
 
@@ -49,6 +51,8 @@ Known limits:
 - A new name reaches the session itself the next time that chat is launched.
 - Giving a chat an orchestrator role restarts it once it is idle; text typed but not sent is lost.
 - Status comes from the session files Claude Code keeps in its configuration folder. Their format is not documented and may change between versions.
+- Light themes need a session theme that uses the terminal's own colors (the ANSI ones in `/theme`). With fixed colors, some text can be hard to read.
+- On Windows 11, *Open in SessionDeck* is under *Show more options* (`Shift`+right-click opens it directly).
 - Every chat that works counts towards your usage limit, and an orchestrator puts several to work.
 
 ## Build

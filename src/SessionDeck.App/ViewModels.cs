@@ -46,6 +46,8 @@ public sealed class ChatViewModel(ChatEntry entry) : Observable
         set { if (Set(ref _status, value)) Raise(nameof(StatusText), nameof(IsRunning), nameof(StatusBrush)); }
     }
 
+    internal void RefreshBrush() => Raise(nameof(StatusBrush));
+
     /// <summary>Detail about the status: what Claude asks for, or why it could not be opened.</summary>
     public string? Detail
     {
@@ -112,16 +114,23 @@ public static class Palette
     public static readonly Brush Muted = Parse("#7A8090");
     private static readonly Brush Working = Parse("#6E9BFF"), Needs = Parse("#F5B83D"), Done = Parse("#4CC38A"),
         Other = Parse("#A78BFA"), Error = Parse("#F2656A"), Off = Parse("#454A57");
+    private static readonly Brush WorkingInk = Parse("#2F62D9"), NeedsInk = Parse("#8A5A00"), DoneInk = Parse("#1C7A45"),
+        OtherInk = Parse("#7A3FC0"), ErrorInk = Parse("#B3261E"), MutedInk = Parse("#666D7B");
 
-    public static Brush For(ChatStatus status) => status switch
+    /// <summary>Whether the application theme is dark.</summary>
+    internal static bool IsDark { get; set; } = true;
+
+    public static Brush For(ChatStatus status) => For(status, IsDark);
+
+    public static Brush For(ChatStatus status, bool dark) => status switch
     {
-        ChatStatus.Working or ChatStatus.Starting => Working,
-        ChatStatus.NeedsYou => Needs,
-        ChatStatus.Finished => Done,
-        ChatStatus.Elsewhere => Other,
-        ChatStatus.Failed => Error,
-        ChatStatus.Idle => Muted,
-        _ => Off,
+        ChatStatus.Working or ChatStatus.Starting => dark ? Working : WorkingInk,
+        ChatStatus.NeedsYou => dark ? Needs : NeedsInk,
+        ChatStatus.Finished => dark ? Done : DoneInk,
+        ChatStatus.Elsewhere => dark ? Other : OtherInk,
+        ChatStatus.Failed => dark ? Error : ErrorInk,
+        ChatStatus.Idle => dark ? Muted : MutedInk,
+        _ => dark ? Off : MutedInk,
     };
 
     public static Brush Parse(string color)

@@ -16,6 +16,8 @@ public sealed class ChatEntry
     public bool IsOpen { get; set; } = true;
     /// <summary>Text size of this terminal; without a value it uses the default one.</summary>
     public short? FontSize { get; set; }
+    /// <summary>Theme of this terminal; without a value it uses the default one.</summary>
+    public string? Theme { get; set; }
     /// <summary>With a value, the chat lives in its own window instead of the main one.</summary>
     public WindowBounds? Detached { get; set; }
 }
@@ -41,6 +43,7 @@ public sealed class DeckSettings
     public bool KeepInTray { get; set; } = true;
     public bool TrayHintShown { get; set; }
     public short FontSize { get; set; } = 11;
+    public string? Theme { get; set; }
     public string? LastPermissionMode { get; set; }
 }
 
