@@ -1,0 +1,53 @@
+<Border x:Class="SessionDeck.App.Controls.TerminalTile"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Background="{StaticResource Back}" BorderThickness="1" CornerRadius="8" AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver">
+    <Border.Style>
+        <Style TargetType="Border">
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="BorderBrush" Value="#4A64A0"/></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="NeedsYou"><Setter Property="BorderBrush" Value="#F5B83D"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Border.Style>
+    <DockPanel>
+        <Border x:Name="Header" DockPanel.Dock="Top" Background="{StaticResource Side}" CornerRadius="7,7,0,0" Height="36" MouseLeftButtonDown="OnHeaderDown" MouseMove="OnHeaderMove" MouseLeftButtonUp="OnHeaderUp">
+            <DockPanel Margin="12,0,4,0" LastChildFill="True">
+                <Button x:Name="CloseButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE8BB;" FontSize="10" Click="OnClose" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Close the chat (Ctrl+Shift+W). The conversation is kept." AutomationProperties.Name="Close chat"/>
+                <Button x:Name="MaximizeButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE922;" FontSize="10" Click="OnMaximize" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="Maximize"/>
+                <Button x:Name="MinimizeButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE921;" FontSize="10" Click="OnMinimize" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="Minimize"/>
+                <Button x:Name="PopOutButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE8A7;" FontSize="12" Click="OnPopOut" ToolTip="Move to its own window (or drag this bar outside)" AutomationProperties.Name="Move to its own window"/>
+                <Button x:Name="ExpandButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE740;" FontSize="11" Click="OnExpand" ToolTip="Show only this chat (double-click the bar)" AutomationProperties.Name="Show only this chat"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMouseOver, ElementName=Header}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE8E7;" Tag="-1" Click="OnZoom" ToolTip="Smaller text in this terminal (Ctrl and −, or Ctrl and wheel)" AutomationProperties.Name="Smaller text"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE8E8;" Tag="1" Click="OnZoom" ToolTip="Larger text in this terminal (Ctrl and +, or Ctrl and wheel). Ctrl+0 resets it." AutomationProperties.Name="Larger text"/>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontSize="12" VerticalAlignment="Center" Margin="10,0,8,0"/>
+                <Ellipse Style="{StaticResource StatusDot}" Margin="0,0,9,0"/>
+                <Border Visibility="{Binding IsLead, Converter={StaticResource ShowIf}}" Background="#2B3A5E" CornerRadius="4" Padding="6,1" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <TextBlock Text="Orchestrator" FontSize="11" Foreground="#A9C2FF"/>
+                </Border>
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Folder}">
+                    <Run Text="{Binding Name, Mode=OneWay}" Foreground="{StaticResource Ink}" FontWeight="SemiBold" FontSize="13"/>
+                    <Run Text="{Binding FolderName, Mode=OneWay}" Foreground="{StaticResource Ink3}" FontSize="12"/>
+                </TextBlock>
+            </DockPanel>
+        </Border>
+        <Grid x:Name="Body" Margin="8,4,2,6">
+            <StackPanel x:Name="Placeholder" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460" Margin="20">
+                <TextBlock x:Name="PlaceholderTitle" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Ink}" TextAlignment="Center" TextWrapping="Wrap"/>
+                <TextBlock x:Name="PlaceholderText" Margin="0,8,0,0" Foreground="{StaticResource Ink2}" TextAlignment="Center" TextWrapping="Wrap"/>
+                <Button x:Name="PlaceholderButton" Content="Open chat" HorizontalAlignment="Center" Margin="0,18,0,0" Padding="18,7" Click="OnOpen"/>
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Border>
