@@ -7,7 +7,7 @@ using SessionDeck.Core;
 
 namespace SessionDeck.App;
 
-public enum DeckView { Chat, Group, Overview }
+public enum DeckView { Chat, Group, Working, Overview }
 
 /// <summary>Application state: which chats exist, which are open, what they are doing and what is being viewed.</summary>
 public sealed class Deck : Observable
@@ -20,6 +20,10 @@ public sealed class Deck : Observable
     private readonly DispatcherTimer _save = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private readonly Dispatcher _ui = Dispatcher.CurrentDispatcher;
     private readonly HashSet<ChatViewModel> _waitingTurn = [];
+    // Chats that were working since the view was opened: one that finishes stays, so that its answer can be read.
+    private readonly HashSet<ChatViewModel> _working = [];
+    private LayoutNode? _workingLayout;
+    private bool _fromWorking;
     private DeckView _view = DeckView.Chat;
     private ChatViewModel? _selected;
     private GroupEntry? _group;
@@ -51,8 +55,12 @@ public sealed class Deck : Observable
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
     public DeckView View => _view;
     public bool IsOverview => _view == DeckView.Overview;
+    public bool IsWorkingView => _view == DeckView.Working;
+    public int WorkingCount => Chats.Count(IsBusy);
     public ChatViewModel? Selected => _selected;
     public GroupEntry? SelectedGroup => _view == DeckView.Group ? _group : null;
+    /// <summary>Arrangement made by hand of the terminals in view.</summary>
+    public LayoutNode? Layout => IsWorkingView ? _workingLayout : SelectedGroup?.Layout;
 
     public event Action? ThemeChanged;
     /// <summary>What the central area has to show has changed.</summary>
@@ -66,10 +74,12 @@ public sealed class Deck : Observable
     {
         DeckView.Group when _group is not null => Ordered.Where(c => c.Entry.GroupId == _group.Id && !c.IsDetached
             && (!ShowsOnlyLead(_group) || c.Entry.Id == _group.OrchestratorId)),
+        DeckView.Working => Ordered.Where(c => _working.Contains(c) && !c.IsDetached),
         DeckView.Chat when _selected is { IsDetached: false } => [_selected],
         _ => [],
     };
 
+    public static bool IsBusy(ChatViewModel chat) => chat is { Status: ChatStatus.Working or ChatStatus.NeedsYou, Terminal: not null };
     public static bool ShowsOnlyLead(GroupEntry group) => group is { OnlyOrchestrator: true, OrchestratorId: not null };
 
     public void Start()
@@ -85,6 +95,7 @@ public sealed class Deck : Observable
 
     public void ShowChat(ChatViewModel chat)
     {
+        _fromWorking = false;
         _selected = chat;
         _view = DeckView.Chat;
         Notify();
@@ -92,8 +103,40 @@ public sealed class Deck : Observable
 
     public void ShowOverview()
     {
-        _view = _view == DeckView.Overview ? (_group is null ? DeckView.Chat : DeckView.Group) : DeckView.Overview;
+        if (IsOverview) _view = _fromWorking ? DeckView.Working : _group is null ? DeckView.Chat : DeckView.Group;
+        else (_fromWorking, _view) = (IsWorkingView, DeckView.Overview);
         Notify();
+    }
+
+    /// <summary>Shows side by side the chats that are working now, whatever their group.</summary>
+    public void ShowWorking()
+    {
+        _working.Clear();
+        _working.UnionWith(Chats.Where(IsBusy));
+        _workingLayout = null;
+        _view = DeckView.Working;
+        if (_selected is null || !Visible.Contains(_selected)) _selected = Visible.FirstOrDefault() ?? _selected;
+        Notify();
+    }
+
+    /// <summary>Whether <see cref="ToggleExpanded"/> has something to go to.</summary>
+    public bool CanToggle(ChatViewModel chat) => _view != DeckView.Chat ? Visible.Skip(1).Any() : _fromWorking || chat.Entry.GroupId is not null;
+
+    /// <summary>One terminal of the tiled view takes all the space, or goes back to its place.</summary>
+    public void ToggleExpanded(ChatViewModel chat)
+    {
+        if (_view != DeckView.Chat)
+        {
+            var working = IsWorkingView;
+            ShowChat(chat);
+            _fromWorking = working;
+        }
+        else if (_fromWorking)
+        {
+            _view = DeckView.Working;
+            Notify();
+        }
+        else if (State.Groups.Find(g => g.Id == chat.Entry.GroupId) is { } group) OpenGroup(group);
     }
 
     /// <summary>Changes the active terminal without leaving the tiled view.</summary>
@@ -111,6 +154,7 @@ public sealed class Deck : Observable
 
     public void OpenGroup(GroupEntry group)
     {
+        _fromWorking = false;
         _group = group;
         _view = DeckView.Group;
         var chats = Ordered.Where(c => c.Entry.GroupId == group.Id).ToList();
@@ -187,6 +231,11 @@ public sealed class Deck : Observable
         chat.Status = ChatStatus.Closed;
         SaveSoon();
         TerminalStopped?.Invoke(chat);
+        if (_working.Remove(chat) && IsWorkingView)
+        {
+            if (_selected == chat) _selected = Visible.FirstOrDefault() ?? chat;
+            Notify();
+        }
         if (terminal is not null) await terminal.CloseAsync(TimeSpan.FromSeconds(8));
     }
 
@@ -248,7 +297,7 @@ public sealed class Deck : Observable
         if (bounds is null)
         {
             _selected = chat;
-            if (_view == DeckView.Chat || _group?.Id != chat.Entry.GroupId) _view = DeckView.Chat;
+            if (!Visible.Contains(chat)) ShowChat(chat);
         }
         else if (_selected == chat && _view == DeckView.Chat)
             _selected = Ordered.FirstOrDefault(c => !c.IsDetached) ?? chat;
@@ -273,9 +322,11 @@ public sealed class Deck : Observable
         ThemeChanged?.Invoke();
     }
 
-    public void SetLayout(GroupEntry group, LayoutNode? layout)
+    public void SetLayout(LayoutNode? layout)
     {
-        group.Layout = layout;
+        if (IsWorkingView) _workingLayout = layout;
+        else if (SelectedGroup is { } group) group.Layout = layout;
+        else return;
         SaveSoon();
         ViewChanged?.Invoke();
     }
@@ -422,7 +473,7 @@ public sealed class Deck : Observable
     private void Notify()
     {
         MarkActive();
-        Raise(nameof(View), nameof(IsOverview), nameof(Selected));
+        Raise(nameof(View), nameof(IsOverview), nameof(IsWorkingView), nameof(Selected));
         ViewChanged?.Invoke();
         SaveSoon();
         _ = PollAsync();
@@ -447,6 +498,7 @@ public sealed class Deck : Observable
             var visible = _windowActive ? Visible.ToHashSet() : [];
             foreach (var chat in Chats.ToList()) Update(chat, live, visible.Contains(chat) || chat is { IsDetached: true, IsWindowActive: true });
             RefreshSummary();
+            JoinWorking();
             if (++_tick % 4 != 0) return;
             foreach (var chat in Chats)
             {
@@ -455,6 +507,15 @@ public sealed class Deck : Observable
             }
         }
         finally { _polling = false; }
+    }
+
+    private void JoinWorking()
+    {
+        if (!IsWorkingView) return;
+        var joined = Chats.Where(c => IsBusy(c) && _working.Add(c)).ToList();
+        if (joined.Count == 0) return;
+        if (_selected is null || !Visible.Contains(_selected)) _selected = Visible.FirstOrDefault() ?? _selected;
+        Notify();
     }
 
     private void Update(ChatViewModel chat, IReadOnlyList<LiveSession> live, bool viewed)
@@ -544,6 +605,7 @@ public sealed class Deck : Observable
         if (Count(ChatStatus.Working) is > 0 and var working) parts.Add($"{working} working");
         if (Count(ChatStatus.Finished) is > 0 and var done) parts.Add($"{done} finished");
         Summary = parts.Count > 0 ? string.Join("  ·  ", parts) : Chats.Any(c => c.IsRunning) ? "All idle" : "Nothing open";
+        Raise(nameof(WorkingCount));
         foreach (var section in Sections) section.RefreshAll();
     }
 

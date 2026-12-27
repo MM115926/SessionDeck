@@ -237,11 +237,7 @@ public partial class TerminalTile : Border
 
     private void OnExpand(object sender, RoutedEventArgs e)
     {
-        if (_deck.View == DeckView.Chat && _deck.SelectedGroup is null && Chat.Entry.GroupId is { } id)
-        {
-            if (_deck.State.Groups.Find(g => g.Id == id) is { } group) _deck.OpenGroup(group);
-        }
-        else _deck.ShowChat(Chat);
+        if (!Chat.IsDetached && _deck.CanToggle(Chat)) _deck.ToggleExpanded(Chat);
     }
 
     private void OnClose(object sender, RoutedEventArgs e) => _host.CloseTile(Chat);

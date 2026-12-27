@@ -107,7 +107,7 @@
             <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="OnMinimize" AutomationProperties.Name="Minimize"/>
             <TextBlock x:Name="ViewTitle" Margin="14,0,14,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink2}"/>
             <Button x:Name="LeadButton" Visibility="Collapsed" Click="OnToggleLead" FontSize="12" Padding="10,3" MinHeight="0" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"/>
-            <Button x:Name="TidyButton" Visibility="Collapsed" Content="Reset layout" Click="OnTidy" FontSize="12" Padding="10,3" Margin="6,0,0,0" MinHeight="0" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Discards your arrangement of this group"/>
+            <Button x:Name="TidyButton" Visibility="Collapsed" Content="Reset layout" Click="OnTidy" FontSize="12" Padding="10,3" Margin="6,0,0,0" MinHeight="0" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Discards your arrangement of these terminals"/>
         </DockPanel>
 
         <DockPanel Grid.Row="1">
@@ -125,6 +125,27 @@
                     <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource Ink2}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </DockPanel>
             </Border>
+            <Button DockPanel.Dock="Top" HorizontalAlignment="Stretch" Margin="8,0,8,8" Click="OnWorking" FocusVisualStyle="{StaticResource FocusRing}" ToolTip="Shows every chat that is working side by side, whatever its group" AutomationProperties.Name="Working now"
+                    Visibility="{Binding HasChats, Converter={StaticResource ShowIf}}">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Row" Background="Transparent" CornerRadius="7" Padding="10,4">
+                            <DockPanel MinHeight="26">
+                                <TextBlock Text="&#xE9F5;" FontFamily="{StaticResource Icons}" FontSize="12" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,1,10,0"/>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding WorkingCount}" FontSize="11" Foreground="{DynamicResource Ink3}" VerticalAlignment="Center" Margin="6,0,8,0"/>
+                                <TextBlock x:Name="Title" Text="Working now" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Ink2}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+                            <DataTrigger Binding="{Binding IsWorkingView}" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Chosen}"/>
+                                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Ink}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                 <ItemsControl ItemsSource="{Binding Sections}" Focusable="False"/>
             </ScrollViewer>

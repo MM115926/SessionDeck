@@ -15,6 +15,7 @@ A native Windows app that keeps all your Claude Code sessions in one window and 
 - **Everything comes back.** Chats that were open when you closed the app, or shut the computer down, reopen with their conversation.
 - **Status at a glance.** Each chat shows whether it is working, has finished, is idle or needs you. The overview shows the last reply of every chat.
 - **Desktop notifications** when a chat finishes or needs an answer and you are not looking at it.
+- **Working now.** One click shows every chat that is working side by side, whatever its group.
 - **Groups.** Open a whole group of terminals at once, side by side.
 - **Free layout.** Drag a terminal by its bar to split or swap, and drag the dividers to resize. Each group remembers its layout.
 - **Detached windows.** Move any chat to its own window, on any monitor. Closing that window sends the chat back.

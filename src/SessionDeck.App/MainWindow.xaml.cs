@@ -30,7 +30,7 @@ public partial class MainWindow : Window, ITileHost
 
         _tray = new TrayIcon(Reveal, () => _ = QuitAsync());
         _keys = new KeyRouter(this, _tiles.Values, OnShortcut, tile => { if (!tile.Chat.IsDetached) _deck.Focus(tile.Chat); });
-        Stage.Organized += layout => { if (_deck.SelectedGroup is { } group) _deck.SetLayout(group, layout); };
+        Stage.Organized += _deck.SetLayout;
         Stage.DraggedOut += (tile, at) => PopOut(tile.Chat, at);
 
         deck.ViewChanged += RefreshView;
@@ -85,28 +85,31 @@ public partial class MainWindow : Window, ITileHost
     private void RefreshView()
     {
         var visible = _deck.Visible.Select(Tile).ToList();
-        foreach (var tile in visible) tile.CanExpand = visible.Count > 1 || _deck.View == DeckView.Chat && tile.Chat.Entry.GroupId is not null;
+        foreach (var tile in visible) tile.CanExpand = _deck.CanToggle(tile.Chat);
         var group = _deck.SelectedGroup;
         var onlyLead = group is not null && Deck.ShowsOnlyLead(group);
-        Stage.Show(visible, onlyLead ? null : group?.Layout);
+        Stage.Show(visible, onlyLead ? null : _deck.Layout);
         LeadButton.Visibility = group?.OrchestratorId is not null ? Visibility.Visible : Visibility.Collapsed;
         LeadButton.Content = onlyLead ? "Show all terminals" : "Show only the orchestrator";
-        TidyButton.Visibility = group?.Layout is not null && !onlyLead && visible.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        TidyButton.Visibility = _deck.Layout is not null && !onlyLead && visible.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         Overview.Visibility = _deck.IsOverview && _deck.HasChats ? Visibility.Visible : Visibility.Collapsed;
         OverviewButton.SetResourceReference(ForegroundProperty, _deck.IsOverview ? "Accent" : "Ink2");
 
         var nothing = visible.Count == 0 && Overview.Visibility != Visibility.Visible;
         Empty.Visibility = nothing ? Visibility.Visible : Visibility.Collapsed;
-        var away = nothing && _deck.Chats.Any(c => c.IsDetached && (group is null || c.Entry.GroupId == group.Id));
-        EmptyButton.Visibility = away ? Visibility.Collapsed : Visibility.Visible;
+        var away = nothing && _deck.Chats.Any(c => c.IsDetached && (_deck.IsWorkingView ? Deck.IsBusy(c) : group is null || c.Entry.GroupId == group.Id));
+        EmptyButton.Visibility = away || _deck is { IsWorkingView: true, HasChats: true } ? Visibility.Collapsed : Visibility.Visible;
         (EmptyTitle.Text, EmptyText.Text) = away
             ? ("They are in their own windows", "Close one of those windows and its chat comes back here, uninterrupted.")
+            : _deck is { IsWorkingView: true, HasChats: true }
+            ? ("Nothing is working right now", "Chats show up here as soon as they start working, whatever their group.")
             : _deck.HasChats
             ? ("This group is empty", "Drag chats onto the group name in the list, or add a new one.")
             : ("All your chats in one place", "Add the ones you already have or start a new one. Next time you open the app they will all be here, with their conversations.");
         ViewTitle.Text = _deck.View switch
         {
             DeckView.Overview => "Overview",
+            DeckView.Working => "Working now",
             DeckView.Group => _deck.SelectedGroup?.Name ?? "",
             _ => "",
         };
@@ -135,6 +138,14 @@ public partial class MainWindow : Window, ITileHost
             if (chat.Entry.GroupId == group.Id) window.Reveal();
         Reveal();
         _deck.OpenGroup(group);
+    }
+
+    private void OnWorking(object sender, RoutedEventArgs e)
+    {
+        foreach (var (chat, window) in _windows)
+            if (Deck.IsBusy(chat)) window.Reveal();
+        Reveal();
+        _deck.ShowWorking();
     }
 
     public void BeginDrag(TerminalTile tile)
@@ -183,10 +194,7 @@ public partial class MainWindow : Window, ITileHost
         if (_deck.SelectedGroup is { } group) _deck.ToggleOnlyOrchestrator(group);
     }
 
-    private void OnTidy(object sender, RoutedEventArgs e)
-    {
-        if (_deck.SelectedGroup is { } group) _deck.SetLayout(group, null);
-    }
+    private void OnTidy(object sender, RoutedEventArgs e) => _deck.SetLayout(null);
 
     private void MakeLead(ChatViewModel chat)
     {
@@ -491,11 +499,11 @@ public partial class MainWindow : Window, ITileHost
 
     private void Step(int by)
     {
-        var ring = _deck.View == DeckView.Group ? _deck.Visible.ToList() : _deck.Ordered.ToList();
+        var ring = _deck.View is DeckView.Group or DeckView.Working ? _deck.Visible.ToList() : _deck.Ordered.ToList();
         if (ring.Count == 0) return;
         var at = _deck.Selected is { } s ? ring.IndexOf(s) : -1;
         var next = ring[((at + by) % ring.Count + ring.Count) % ring.Count];
-        if (_deck.View != DeckView.Group) GoTo(next);
+        if (_deck.View is not (DeckView.Group or DeckView.Working)) GoTo(next);
         else { _deck.Focus(next); FocusSelected(); }
     }
 
