@@ -55,6 +55,27 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type l:UsageViewModel}">
+            <DockPanel x:Name="Row" Height="20" Background="Transparent" ToolTip="{Binding Hint}">
+                <TextBlock Text="{Binding Label}" Width="24" FontSize="11.5" Foreground="{DynamicResource Ink3}" VerticalAlignment="Center"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding ResetText}" Width="50" TextAlignment="Right" FontSize="11.5" Foreground="{DynamicResource Ink3}" VerticalAlignment="Center"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding PercentText}" Width="40" TextAlignment="Right" FontSize="11.5" Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
+                <ProgressBar Value="{Binding Percent, Mode=OneWay}" Height="5" MinHeight="0" VerticalAlignment="Center" Foreground="{Binding Brush}" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Hint}">
+                    <ProgressBar.Template>
+                        <ControlTemplate TargetType="ProgressBar">
+                            <Grid>
+                                <Border x:Name="PART_Track" Background="{DynamicResource Chosen}" CornerRadius="2.5"/>
+                                <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="2.5" HorizontalAlignment="Left"/>
+                            </Grid>
+                        </ControlTemplate>
+                    </ProgressBar.Template>
+                </ProgressBar>
+            </DockPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsOld}" Value="True"><Setter TargetName="Row" Property="Opacity" Value="0.55"/></DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type l:SectionViewModel}">
             <StackPanel Margin="0,0,0,8">
                 <Border x:Name="Head" Visibility="{Binding IsHeaderVisible, Converter={StaticResource ShowIf}}" Background="Transparent" CornerRadius="7"
@@ -125,6 +146,10 @@
                     <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource Ink2}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </DockPanel>
             </Border>
+            <StackPanel DockPanel.Dock="Bottom" Margin="16,6,16,8" Visibility="{Binding HasUsage, Converter={StaticResource ShowIf}}">
+                <ContentControl Content="{Binding FiveHours}" Focusable="False"/>
+                <ContentControl Content="{Binding SevenDays}" Focusable="False"/>
+            </StackPanel>
             <Button DockPanel.Dock="Top" HorizontalAlignment="Stretch" Margin="8,0,8,8" Click="OnWorking" FocusVisualStyle="{StaticResource FocusRing}" ToolTip="Shows every chat that is working side by side, whatever its group" AutomationProperties.Name="Working now"
                     Visibility="{Binding HasChats, Converter={StaticResource ShowIf}}">
                 <Button.Template>

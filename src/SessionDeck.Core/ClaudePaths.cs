@@ -2,17 +2,20 @@ using System.Text.RegularExpressions;
 
 namespace SessionDeck.Core;
 
-public sealed partial class ClaudePaths(string root)
+public sealed partial class ClaudePaths(string root, string? configuration = null)
 {
     public string Sessions => Path.Combine(root, "sessions");
     public string Projects => Path.Combine(root, "projects");
+    public string Configuration => configuration ?? Path.Combine(root, ".claude.json");
+    /// <summary>Written by a status line script: Claude Code gives the live plan limits only to the status line.</summary>
+    public string StatusLineLimits => Path.Combine(root, "pcustom-limits.json");
 
     public static ClaudePaths Default()
     {
         var custom = Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR");
-        return new ClaudePaths(string.IsNullOrWhiteSpace(custom)
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude")
-            : custom);
+        if (!string.IsNullOrWhiteSpace(custom)) return new ClaudePaths(custom);
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return new ClaudePaths(Path.Combine(home, ".claude"), Path.Combine(home, ".claude.json"));
     }
 
     /// <summary>Name of the history folder that belongs to a working folder.</summary>

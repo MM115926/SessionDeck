@@ -16,6 +16,7 @@ A native Windows app that keeps all your Claude Code sessions in one window and 
 - **Status at a glance.** Each chat shows whether it is working, has finished, is idle or needs you. The overview shows the last reply of every chat.
 - **Desktop notifications** when a chat finishes or needs an answer and you are not looking at it.
 - **Working now.** One click shows every chat that is working side by side, whatever its group.
+- **Plan usage.** The 5-hour and 7-day limits, with the time left until each one restarts, are always in view below the list.
 - **Groups.** Open a whole group of terminals at once, side by side.
 - **Free layout.** Drag a terminal by its bar to split or swap, and drag the dividers to resize. Each group remembers its layout.
 - **Detached windows.** Move any chat to its own window, on any monitor. Closing that window sends the chat back.
@@ -52,6 +53,7 @@ Known limits:
 - A new name reaches the session itself the next time that chat is launched.
 - Giving a chat an orchestrator role restarts it once it is idle; text typed but not sent is lost.
 - Status comes from the session files Claude Code keeps in its configuration folder. Their format is not documented and may change between versions.
+- Plan usage comes from the copy Claude Code keeps in `.claude.json`, which can be more than half an hour old (figures older than 15 minutes are dimmed). For live figures, have your status line script save what it receives to `pcustom-limits.json` in the `.claude` folder, as `{"updated": <unix ms>, "rate_limits": <the rate_limits object>}`.
 - Light themes need a session theme that uses the terminal's own colors (the ANSI ones in `/theme`). With fixed colors, some text can be hard to read.
 - On Windows 11, *Open in SessionDeck* appears in the first menu only with the optional component below and developer mode turned on, because the package is not signed. Otherwise it is under *Show more options*.
 - Every chat that works counts towards your usage limit, and an orchestrator puts several to work.

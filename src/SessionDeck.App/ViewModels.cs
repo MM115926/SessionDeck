@@ -108,6 +108,50 @@ public sealed class SectionViewModel(GroupEntry? group) : Observable
     internal void RefreshAll() => Raise(nameof(Name), nameof(Brush), nameof(IsExpanded), nameof(CountText), nameof(HasAttention));
 }
 
+/// <summary>One of the plan limits, as shown at the bottom of the list.</summary>
+public sealed class UsageViewModel(string label, string title) : Observable
+{
+    private static readonly TimeSpan Old = TimeSpan.FromMinutes(15);
+
+    private UsageLimit? _limit;
+    private DateTimeOffset _updated;
+
+    public string Label { get; } = label;
+    public string Title { get; } = title;
+    public double Percent => Math.Clamp(_limit?.Percent ?? 0, 0, 100);
+    public string PercentText => _limit is null ? "–" : $"{Math.Round(_limit.Percent)}%";
+    public string ResetText => _limit is null ? "" : Left(_limit.Resets - DateTimeOffset.Now);
+    public bool IsOld => DateTimeOffset.Now - _updated > Old;
+    public Brush Brush => Percent switch
+    {
+        > 85 => Palette.For(ChatStatus.Failed),
+        > 60 => Palette.For(ChatStatus.NeedsYou),
+        _ => Palette.For(ChatStatus.Working),
+    };
+
+    public string Hint => (_limit is null
+        ? $"{Title}: it has restarted, or there is no figure yet"
+        : $"{Title}: {PercentText} used\nRestarts {When(_limit.Resets)}") + $"\nUpdated {When(_updated)}";
+
+    internal void Update(UsageLimit? limit, DateTimeOffset updated)
+    {
+        (_limit, _updated) = (limit, updated);
+        Refresh();
+    }
+
+    internal void Refresh() => Raise(nameof(Percent), nameof(PercentText), nameof(ResetText), nameof(IsOld), nameof(Brush), nameof(Hint));
+
+    private static string When(DateTimeOffset time) => time.LocalDateTime.ToString(
+        time.LocalDateTime.Date == DateTime.Today ? "HH:mm" : "ddd d MMM, HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Left(TimeSpan t) => t switch
+    {
+        { TotalDays: >= 1 } => $"{(int)t.TotalDays}d {t.Hours}h",
+        { TotalHours: >= 1 } => $"{(int)t.TotalHours}h {t.Minutes}m",
+        _ => $"{Math.Max(1, (int)t.TotalMinutes)}m",
+    };
+}
+
 public static class Palette
 {
     public static readonly string[] GroupColors = ["#6E9BFF", "#4CC38A", "#F5B83D", "#F2788F", "#A78BFA", "#4CC9D9", "#F28C52", "#9AA3B2"];

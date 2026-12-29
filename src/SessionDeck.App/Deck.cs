@@ -16,6 +16,7 @@ public sealed class Deck : Observable
 
     private readonly DeckStore _store;
     private readonly ClaudePaths _paths;
+    private readonly PlanUsageReader _usage;
     private readonly DispatcherTimer _poll = new() { Interval = TimeSpan.FromMilliseconds(800) };
     private readonly DispatcherTimer _save = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private readonly Dispatcher _ui = Dispatcher.CurrentDispatcher;
@@ -28,6 +29,7 @@ public sealed class Deck : Observable
     private ChatViewModel? _selected;
     private GroupEntry? _group;
     private bool _polling, _windowActive, _ending;
+    private bool _hasUsage;
     private int _tick;
     private string _summary = "";
 
@@ -35,6 +37,7 @@ public sealed class Deck : Observable
     {
         _store = store;
         _paths = paths;
+        _usage = new PlanUsageReader(paths);
         State = store.Load();
         Chats = State.Chats.Select(c => new ChatViewModel(c)).ToList();
         Rebuild();
@@ -53,6 +56,9 @@ public sealed class Deck : Observable
     public bool IsEnding => _ending;
     public bool HasChats => State.Chats.Count > 0;
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
+    public UsageViewModel FiveHours { get; } = new("5h", "5-hour limit");
+    public UsageViewModel SevenDays { get; } = new("7d", "7-day limit");
+    public bool HasUsage { get => _hasUsage; private set => Set(ref _hasUsage, value); }
     public DeckView View => _view;
     public bool IsOverview => _view == DeckView.Overview;
     public bool IsWorkingView => _view == DeckView.Working;
@@ -312,6 +318,8 @@ public sealed class Deck : Observable
         SaveSoon();
         ThemeChanged?.Invoke();
         foreach (var each in Chats) each.RefreshBrush();
+        FiveHours.Refresh();
+        SevenDays.Refresh();
     }
 
     /// <summary>Every terminal goes back to following the default theme.</summary>
@@ -499,7 +507,8 @@ public sealed class Deck : Observable
             foreach (var chat in Chats.ToList()) Update(chat, live, visible.Contains(chat) || chat is { IsDetached: true, IsWindowActive: true });
             RefreshSummary();
             JoinWorking();
-            if (++_tick % 4 != 0) return;
+            if (_tick++ % 4 != 0) return;
+            await RefreshUsageAsync();
             foreach (var chat in Chats)
             {
                 chat.RefreshClock();
@@ -507,6 +516,14 @@ public sealed class Deck : Observable
             }
         }
         finally { _polling = false; }
+    }
+
+    private async Task RefreshUsageAsync()
+    {
+        if (await Task.Run(() => _usage.Read(DateTimeOffset.Now)) is not { } usage) return;
+        FiveHours.Update(usage.FiveHour, usage.Updated);
+        SevenDays.Update(usage.SevenDay, usage.Updated);
+        HasUsage = true;
     }
 
     private void JoinWorking()
